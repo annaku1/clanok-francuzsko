@@ -16,6 +16,9 @@
     --border: #e3e3e3;
     --lepen: #257de0;
     --melenchon: #ec4647;
+    --philippe: #f2a600;
+    --glucksmann: #b03fae;
+    --zemmour: #1f9e8a;
     --other: #8f8f8f;
   }
   @media (prefers-color-scheme: dark) {
@@ -28,6 +31,9 @@
       --border: #333333;
       --lepen: #338ced;
       --melenchon: #e0484a;
+      --philippe: #d28e05;
+      --glucksmann: #b84cb8;
+      --zemmour: #1f9e8a;
       --other: #707070;
     }
   }
@@ -82,7 +88,7 @@
 <script>
 (async function () {
   const root = document.getElementById("graf-kandidati");
-  const COLOR = { "Marine Le Penová": "lepen", "Jean-Luc Mélenchon": "melenchon" };
+  const COLOR = { "Marine Le Penová": "lepen", "Jean-Luc Mélenchon": "melenchon", "Édouard Philippe": "philippe", "Raphaël Glucksmann": "glucksmann", "Éric Zemmour": "zemmour" };
   const TOP = 5;
 
   const all = await d3.csv("data/cluster17-kandidati-2026-11.csv", d3.autoType);

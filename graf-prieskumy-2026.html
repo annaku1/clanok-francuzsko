@@ -63,6 +63,7 @@
   .tooltip strong { font-family: Archivo, sans-serif; display: block; margin-bottom: 6px; font-size: .95rem; }
   .tooltip .row { display: flex; justify-content: space-between; gap: 12px; }
   .tooltip .sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; margin-right: 6px; }
+  .tooltip .pm { font-weight: 400; color: var(--text-secondary); font-size: .78rem; }
   .tooltip .muted { color: var(--text-secondary); font-size: .78rem; margin-top: 4px; }
 
 
@@ -81,7 +82,8 @@
 
 
   <figcaption class="source">
-    Zdroj: Cluster17 pre Politico (zverejnené 24. 9., 26. 10., 11. 11. a 30. 11. 2026; zber dát 15. – 16. 9., 19. – 22. 10., 9. – 10. 11. a 24. – 26. 11. 2026).
+    Zdroj: Cluster17 pre Politico (zverejnené 24. 9., 26. 10., 11. 11. a 30. 11. 2026; zber dát 15. – 16. 9., 19. – 22. 10., 9. – 10. 11. a 24. – 26. 11. 2026).<br>
+    Štatistická odchýlka pri týchto hodnotách je ±1,4 až ±2,6 percentuálneho bodu podľa veľkosti vzorky (1 164 až 3 000 respondentov).
   </figcaption>
 </figure>
 
@@ -169,8 +171,8 @@
         const r = rows.reduce((a, b) => Math.abs(x(b.date) - px) < Math.abs(x(a.date) - px) ? b : a);
         cross.attr("x1", x(r.date)).attr("x2", x(r.date)).style("opacity", 0.5);
         tooltip.innerHTML = `<strong>Zverejnené ${day(r.pub)} 2026</strong>` +
-          SERIES.map(s => `<div class="row"><span><i class="sw" style="background:var(--${s.key})"></i>${s.label}</span><b>${pct(r[s.col])}</b></div>`).join("") +
-          `<div class="muted">Zber dát: ${range(r)} 2026</div>`;
+          SERIES.map(s => `<div class="row"><span><i class="sw" style="background:var(--${s.key})"></i>${s.label}</span><b>${pct(r[s.col])} <span class="pm">±${r["odchylka_" + s.col].toLocaleString("sk-SK")}</span></b></div>`).join("") +
+          `<div class="muted">Zber dát: ${range(r)} 2026 · vzorka ${r.vzorka.toLocaleString("sk-SK")}</div>`;
         const box = wrap.getBoundingClientRect();
         let tx = x(r.date) + 14;
         if (tx + tooltip.offsetWidth > box.width) tx = x(r.date) - tooltip.offsetWidth - 14;
