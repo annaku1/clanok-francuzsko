@@ -4,10 +4,11 @@
 
 Maketa článku o francúzskych prezidentských voľbách v apríli 2027 (Dátová žurnalistika, FSV UK). Článok sleduje, ako na študentských protestoch získava krajne ľavicový Jean-Luc Mélenchon, zatiaľ čo Marine Le Penová si drží pozíciu favoritky. Respondentom je politológ Florent Parmentier zo Sciences Po.
 
-V článku sú tri interaktívne grafiky:
+V článku sú štyri interaktívne grafiky:
 
 - **Volebné preferencie Le Penovej a Mélenchona** (`graf-prieskumy-2026.html`): prieskumy Cluster17 pre Politico zo septembra až novembra 2026, s vyznačeným požiarom radnice v Limoges 17. 10.
 - **Víťaz 1. kola volieb 2022 podľa krajov** (`mapa.html`): mapa s prepínaním medzi víťazom a podielom hlasov Le Penovej, Mélenchona a Macrona. Zámorské kraje sú pod mapou ako dlaždice. V článku a na mape sa francúzske departementy pre zrozumiteľnosť nazývajú kraje.
+- **Päť najsilnejších kandidátov** (`graf-kandidati-2026.html`): volebné preferencie v 1. kole podľa prieskumu Cluster17 z 24. – 26. 11. 2026.
 - **Vývoj popularity Le Penovcov 2002 – 2022** (`graf-vysledky-2002-2022.html`): výsledky Jeana-Marieho a Marine Le Penovcov v 1. a 2. kole.
 
 Po prejdení myšou (alebo ťuknutí) sa zobrazia presné čísla. Článok funguje na počítači aj na mobile, v svetlom aj tmavom režime.
@@ -26,6 +27,7 @@ Súbory v priečinku `data/`:
 - `vysledky-2022-1kolo-departementy.csv`: 106 departementov (bez hlasov zo zahraničia), počet zapísaných voličov, platné hlasy, účasť, hlasy a podiely Le Penovej, Mélenchona a Macrona, víťaz.
 - `prezidentske-volby-2002-2022.csv`: hlasy a podiely Le Penovcov v 1. a 2. kole a Mélenchona v 1. kole.
 - `cluster17-prieskumy-2026.csv`: dátum zverejnenia, termín zberu dát, podiel Le Penovej a Mélenchona a odkaz na konkrétny scenár v pôvodnom PDF.
+- `cluster17-kandidati-2026-11.csv`: všetkých deväť kandidátov zo scenára s Philippom ako jediným kandidátom stredu (prieskum Cluster17 z 24. – 26. 11. 2026); graf ukazuje prvých päť.
 - `departements.geojson`: hranice departementov.
 
 Pôvodné PDF prieskumov v repozitári nie sú. Ifop zakazuje ich ďalšie šírenie bez súhlasu, preto sú v tabuľke vyššie odkazy na stránky agentúr.

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graf: päť najsilnejších kandidátov v prieskume Cluster17, november 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  :root, .viz-root {
+    color-scheme: light;
+    --surface-1: #ffffff;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --grid: #ececec;
+    --border: #e3e3e3;
+    --lepen: #257de0;
+    --melenchon: #ec4647;
+    --other: #8f8f8f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root, .viz-root {
+      color-scheme: dark;
+      --surface-1: #191919;
+      --text-primary: #efefef;
+      --text-secondary: #9c9c9c;
+      --grid: #2c2c2c;
+      --border: #333333;
+      --lepen: #338ced;
+      --melenchon: #e0484a;
+      --other: #707070;
+    }
+  }
+
+  body { margin: 0; background: var(--surface-1); }
+  .viz-root {
+    max-width: 720px; margin: 0 auto; padding: 24px 16px 32px;
+    font-family: "IBM Plex Sans", system-ui, sans-serif; color: var(--text-primary);
+    background: var(--surface-1);
+  }
+  .viz-root h3 { font-family: Archivo, sans-serif; font-weight: 800; font-size: 1.45rem; line-height: 1.2; margin: 0 0 6px; }
+  .viz-root .subtitle { margin: 0 0 18px; color: var(--text-secondary); font-size: .95rem; }
+
+  .chart-wrap { position: relative; }
+  .chart-wrap svg { display: block; overflow: visible; max-width: 100%; }
+  .name { fill: var(--text-primary); font-size: 14px; font-weight: 600; }
+  .party { fill: var(--text-secondary); font-size: 12px; }
+  .val { fill: var(--text-primary); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; pointer-events: none; }
+  .baseline { stroke: var(--text-secondary); stroke-width: 1; }
+  .bar { cursor: pointer; transition: opacity .1s; }
+  .bar.dim { opacity: .35; }
+
+  .tooltip {
+    position: absolute; pointer-events: none; opacity: 0; transition: opacity .1s;
+    background: var(--surface-1); color: var(--text-primary);
+    border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.14); font-size: .85rem; min-width: 170px; z-index: 2;
+  }
+  .tooltip strong { font-family: Archivo, sans-serif; display: block; margin-bottom: 2px; font-size: .95rem; }
+  .tooltip .muted { color: var(--text-secondary); }
+
+  .source { margin-top: 16px; font-size: .78rem; color: var(--text-secondary); line-height: 1.5; }
+</style>
+</head>
+<body>
+<figure class="viz-root" id="graf-kandidati">
+  <h3>Päť najsilnejších kandidátov na prezidenta podľa prieskumu z konca novembra 2026</h3>
+  <p class="subtitle">Volebné preferencie v 1. kole v %, scenár s Édouardom Philippom ako jediným kandidátom stredu. Ostatní štyria kandidáti majú spolu 9 %.</p>
+
+  <div class="chart-wrap">
+    <svg role="img" aria-label="Vodorovný stĺpcový graf: Le Penová 35 %, Mélenchon 22 %, Philippe 15,5 %, Glucksmann 13 %, Zemmour 5,5 %"></svg>
+    <div class="tooltip" role="tooltip"></div>
+  </div>
+
+  <figcaption class="source">
+    Zdroj: Cluster17 pre Politico, zverejnené 30. 11. 2026 (zber dát 24. – 26. 11. 2026, online, 1 534 zapísaných voličov).
+    Štatistická odchýlka je ±1,1 až ±2,4 percentuálneho bodu.
+  </figcaption>
+</figure>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script>
+(async function () {
+  const root = document.getElementById("graf-kandidati");
+  const COLOR = { "Marine Le Penová": "lepen", "Jean-Luc Mélenchon": "melenchon" };
+  const TOP = 5;
+
+  const all = await d3.csv("data/cluster17-kandidati-2026-11.csv", d3.autoType);
+  const rows = all.sort((a, b) => b.pct - a.pct).slice(0, TOP);
+
+  const pct = v => v.toLocaleString("sk-SK", { maximumFractionDigits: 1 }) + " %";
+  const fill = d => `var(--${COLOR[d.kandidat] || "other"})`;
+
+  const svg = d3.select(root).select("svg");
+  const tooltip = root.querySelector(".tooltip");
+  const wrap = root.querySelector(".chart-wrap");
+  let bars = d3.select(null);
+
+  // Bar rounded only at its data end (right), anchored to the baseline (left).
+  const barPath = (x, y, w, h) => {
+    const r = Math.min(4, w / 2, h / 2);
+    return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x}Z`;
+  };
+
+  // Drawn at the container's real pixel width so text keeps its size on phones.
+  function draw() {
+    const W = Math.max(300, Math.round(wrap.clientWidth));
+    const narrow = W < 520;
+    const labelW = narrow ? 0 : 190;        // desktop: names in a left column
+    const valW = 58;                         // room for the value at the bar end
+    const barH = narrow ? 24 : 28;
+    const rowH = narrow ? 58 : 50;
+    const barTop = narrow ? 24 : (rowH - barH) / 2;
+    const H = rows.length * rowH;
+    svg.attr("viewBox", `0 0 ${W} ${H}`).attr("width", W).attr("height", H);
+    svg.selectAll("*").remove();
+
+    const x = d3.scaleLinear().domain([0, d3.max(rows, d => d.pct)]).range([0, W - labelW - valW]);
+
+    const g = svg.selectAll("g.row").data(rows).join("g").attr("class", "row")
+      .attr("transform", (d, i) => `translate(0,${i * rowH})`);
+
+    if (narrow) {
+      const t = g.append("text").attr("x", 0).attr("y", 16);
+      t.append("tspan").attr("class", "name").text(d => d.kandidat);
+      t.append("tspan").attr("class", "party").text(d => `  ${d.strana}`);
+    } else {
+      g.append("text").attr("class", "name").attr("x", 0).attr("y", rowH / 2 - 2).text(d => d.kandidat);
+      g.append("text").attr("class", "party").attr("x", 0).attr("y", rowH / 2 + 14).text(d => d.strana);
+    }
+
+    bars = g.append("path").attr("class", "bar")
+      .attr("d", d => barPath(labelW, barTop, Math.max(2, x(d.pct)), barH))
+      .attr("fill", fill);
+
+    g.append("text").attr("class", "val")
+      .attr("x", d => labelW + x(d.pct) + 8).attr("y", barTop + barH / 2 + 5)
+      .text(d => pct(d.pct));
+
+    // Hit target: the whole row, bigger than the mark.
+    g.append("rect").attr("x", 0).attr("y", 0).attr("width", W).attr("height", rowH)
+      .attr("fill", "transparent")
+      .on("pointerenter pointermove", show)
+      .on("pointerleave", hide);
+
+    svg.append("line").attr("class", "baseline")
+      .attr("x1", labelW).attr("x2", labelW).attr("y1", 0).attr("y2", H);
+  }
+
+  function show(ev, d) {
+    bars.classed("dim", b => b !== d);
+    tooltip.innerHTML = `<strong>${d.kandidat}</strong><div class="muted">${d.strana}</div>` +
+      `<div style="margin-top:4px"><b>${pct(d.pct)}</b> v 1. kole</div>` +
+      `<div class="muted">Zber dát 24. – 26. 11. 2026</div>`;
+    const box = wrap.getBoundingClientRect();
+    let tx = ev.clientX - box.left + 14, ty = ev.clientY - box.top + 14;
+    if (tx + tooltip.offsetWidth > box.width) tx = ev.clientX - box.left - tooltip.offsetWidth - 14;
+    if (ty + tooltip.offsetHeight > box.height) ty = ev.clientY - box.top - tooltip.offsetHeight - 14;
+    tooltip.style.left = Math.max(0, tx) + "px";
+    tooltip.style.top = Math.max(0, ty) + "px";
+    tooltip.style.opacity = 1;
+  }
+  function hide() { bars.classed("dim", false); tooltip.style.opacity = 0; }
+
+  draw();
+  let rt; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(draw, 80); }).observe(wrap);
+})();
+</script>
+</body>
+</html>
