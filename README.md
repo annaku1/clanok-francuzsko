@@ -10,7 +10,7 @@ V článku sú tri interaktívne grafiky:
 - **Víťaz 1. kola volieb 2022 podľa departementov** (`mapa.html`): mapa s prepínaním medzi víťazom a podielom hlasov Le Penovej, Mélenchona a Macrona. Zámorské departementy sú pod mapou ako dlaždice.
 - **Vývoj popularity Le Penovcov 2002 – 2022** (`graf-vysledky-2002-2022.html`): výsledky Jeana-Marieho a Marine Le Penovcov v 1. a 2. kole.
 
-Po prejdení myšou (alebo ťuknutí) sa zobrazia presné čísla a pod každou grafikou je tabuľka s dátami. Článok funguje na počítači aj na mobile, v svetlom aj tmavom režime.
+Po prejdení myšou (alebo ťuknutí) sa zobrazia presné čísla. Pod oboma grafmi je aj tabuľka s dátami. Článok funguje na počítači aj na mobile, v svetlom aj tmavom režime.
 
 ## Dáta
 

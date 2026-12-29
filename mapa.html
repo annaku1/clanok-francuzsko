@@ -82,14 +82,6 @@
   .tile .name { font-weight: 600; display: block; }
   .tile .val { opacity: .95; }
 
-  details { margin-top: 20px; font-size: .9rem; }
-  summary { cursor: pointer; color: var(--text-secondary); }
-  .table-wrap { max-height: 420px; overflow: auto; margin-top: 8px; border: 1px solid var(--border); border-radius: 6px; }
-  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
-  th, td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
-  th:first-child, td:first-child { text-align: left; white-space: normal; }
-  th { position: sticky; top: 0; background: var(--surface-1); font-weight: 600; cursor: pointer; }
-
   .source { margin-top: 16px; font-size: .78rem; color: var(--text-secondary); line-height: 1.5; }
 </style>
 </head>
@@ -114,19 +106,6 @@
   <h4>Zámorské departementy a územia</h4>
   <div class="tiles"></div>
 
-  <details>
-    <summary>Zobraziť tabuľku všetkých departementov</summary>
-    <div class="table-wrap"><table>
-      <thead><tr>
-        <th data-key="name">Departement</th>
-        <th data-key="lepen">Le Penová</th>
-        <th data-key="melenchon">Mélenchon</th>
-        <th data-key="macron">Macron</th>
-        <th data-key="winner">Víťaz</th>
-      </tr></thead>
-      <tbody></tbody>
-    </table></div>
-  </details>
 
   <figcaption class="source">
     Podiel z platných hlasov v 1. kole (10. 4. 2022). Bez hlasov Francúzov v zahraničí.<br>
@@ -235,25 +214,6 @@
   const tiles = d3.select(root).select(".tiles").selectAll("div")
     .data(overseas).join("div").attr("class", "tile");
 
-  // --- table
-  let sortKey = "lepen", sortDir = -1;
-  function renderTable() {
-    const sorted = rows.slice().sort((a, b) => {
-      const va = sortKey === "winner" ? CANDS[a.winnerKey].label : a[sortKey];
-      const vb = sortKey === "winner" ? CANDS[b.winnerKey].label : b[sortKey];
-      return (typeof va === "string" ? va.localeCompare(vb, "fr") : va - vb) * sortDir;
-    });
-    d3.select(root).select("tbody").selectAll("tr").data(sorted).join("tr").html(r =>
-      `<td>${r.name}${r.kod.startsWith("Z") ? "" : ` <span style="color:var(--text-secondary)">(${r.kod})</span>`}</td>` +
-      `<td>${fmt(r.lepen)}</td><td>${fmt(r.melenchon)}</td><td>${fmt(r.macron)}</td><td>${CANDS[r.winnerKey].label}</td>`);
-  }
-  root.querySelectorAll("th").forEach(th => th.addEventListener("click", () => {
-    const k = th.dataset.key;
-    sortDir = k === sortKey ? -sortDir : (k === "name" || k === "winner" ? 1 : -1);
-    sortKey = k === "name" ? "name" : k;
-    renderTable();
-  }));
-
   // --- legend
   function renderLegend() {
     const lg = root.querySelector(".legend");
@@ -290,7 +250,6 @@
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
 
   render();
-  renderTable();
 })();
 </script>
 </body>
