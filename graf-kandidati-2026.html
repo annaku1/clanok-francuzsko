@@ -156,8 +156,7 @@
   function show(ev, d) {
     bars.classed("dim", b => b !== d);
     tooltip.innerHTML = `<strong>${d.kandidat}</strong><div class="muted">${d.strana}</div>` +
-      `<div style="margin-top:4px"><b>${pct(d.pct)}</b> v 1. kole</div>` +
-      `<div class="muted">Zber dát 24. – 26. 11. 2026</div>`;
+      `<div style="margin-top:4px"><b>${pct(d.pct)}</b> v 1. kole</div>`;
     const box = wrap.getBoundingClientRect();
     let tx = ev.clientX - box.left + 14, ty = ev.clientY - box.top + 14;
     if (tx + tooltip.offsetWidth > box.width) tx = ev.clientX - box.left - tooltip.offsetWidth - 14;
