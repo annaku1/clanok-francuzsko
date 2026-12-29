@@ -1,0 +1,9 @@
+# Stiahnuté PDF prieskumov a ich textové výťahy (nešíriť ďalej)
+data/ifop/
+data/cluster17/
+
+# Zálohy z lokálnych úprav (serve.py)
+zalohy/
+
+.DS_Store
+__pycache__/

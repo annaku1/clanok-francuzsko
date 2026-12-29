@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graf: Le Penovci v prezidentských voľbách 2002 – 2022</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  :root, .viz-root {
+    color-scheme: light;
+    --surface-1: #ffffff;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --grid: #ececec;
+    --border: #e3e3e3;
+    --lepen_1: #84b9f3;
+    --lepen_2: #1757ac;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root, .viz-root {
+      color-scheme: dark;
+      --surface-1: #191919;
+      --text-primary: #efefef;
+      --text-secondary: #9c9c9c;
+      --grid: #2c2c2c;
+      --border: #333333;
+      --lepen_1: #519ced;
+      --lepen_2: #1b64be;
+    }
+  }
+
+  body { margin: 0; background: var(--surface-1); }
+  .viz-root {
+    max-width: 720px; margin: 0 auto; padding: 24px 16px 32px;
+    font-family: "IBM Plex Sans", system-ui, sans-serif; color: var(--text-primary);
+    background: var(--surface-1);
+  }
+  .viz-root h3 { font-family: Archivo, sans-serif; font-weight: 800; font-size: 1.45rem; line-height: 1.2; margin: 0 0 6px; }
+  .viz-root .subtitle { margin: 0 0 14px; color: var(--text-secondary); font-size: .95rem; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .85rem; color: var(--text-secondary); margin-bottom: 6px; }
+  .legend .item { display: inline-flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
+
+  .chart-wrap { position: relative; }
+  .chart-wrap svg { display: block; overflow: visible; max-width: 100%; }
+  .grid line { stroke: var(--grid); }
+  .axis text { fill: var(--text-secondary); font-size: 12px; font-family: "IBM Plex Sans", sans-serif; }
+  .axis .year { fill: var(--text-primary); font-size: 14px; font-weight: 600; }
+  .axis .cand { font-size: 11.5px; }
+  .narrow .axis .cand { font-size: 10px; }
+  .narrow .axis .year { font-size: 13px; }
+  .bar { cursor: pointer; }
+  .bar.dim { opacity: .35; }
+  .val { fill: var(--text-primary); font-size: 12px; font-weight: 600; text-anchor: middle; font-variant-numeric: tabular-nums; pointer-events: none; }
+  .baseline { stroke: var(--text-secondary); stroke-width: 1; }
+
+  .tooltip {
+    position: absolute; pointer-events: none; opacity: 0; transition: opacity .1s;
+    background: var(--surface-1); color: var(--text-primary);
+    border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.14); font-size: .85rem; min-width: 170px; z-index: 2;
+  }
+  .tooltip strong { font-family: Archivo, sans-serif; display: block; margin-bottom: 4px; font-size: .95rem; }
+  .tooltip .sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; margin-right: 6px; }
+  .tooltip .muted { color: var(--text-secondary); }
+
+  details { margin-top: 18px; font-size: .9rem; }
+  summary { cursor: pointer; color: var(--text-secondary); }
+  table { border-collapse: collapse; width: 100%; margin-top: 8px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--border); }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-weight: 600; }
+
+  .source { margin-top: 16px; font-size: .78rem; color: var(--text-secondary); line-height: 1.5; }
+</style>
+</head>
+<body>
+<figure class="viz-root" id="graf-2002-2022">
+  <h3>Vývoj popularity Le Penovcov v prezidentských voľbách 2002 – 2022</h3>
+  <p class="subtitle">Podiel z platných hlasov v %. V rokoch 2002 a 2007 kandidoval Jean-Marie Le Pen, od roku 2012 jeho dcéra Marine Le Penová.</p>
+
+  <div class="legend"></div>
+  <div class="chart-wrap">
+    <svg role="img" aria-label="Stĺpcový graf výsledkov Le Penovcov v 1. a 2. kole prezidentských volieb 2002 až 2022"></svg>
+    <div class="tooltip" role="tooltip"></div>
+  </div>
+
+  <details>
+    <summary>Zobraziť tabuľku</summary>
+    <table>
+      <thead><tr><th>Voľby</th><th>Le Pen/Le Penová, 1. kolo</th><th>Le Pen/Le Penová, 2. kolo</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </details>
+
+  <figcaption class="source">
+    Prázdne miesto znamená, že kandidát do 2. kola nepostúpil.<br>
+    Zdroj: Ministère de l'Intérieur, archív výsledkov volieb (Licence Ouverte).
+  </figcaption>
+</figure>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script>
+(async function () {
+  const root = document.getElementById("graf-2002-2022");
+  const css = n => getComputedStyle(root).getPropertyValue(n).trim();
+
+  const SERIES = [
+    { key: "lepen_1",     label: "Le Pen/Le Penová, 1. kolo" },
+    { key: "lepen_2",     label: "Le Pen/Le Penová, 2. kolo" },
+  ];
+  const ROUND = { lepen_1: "1. kolo", lepen_2: "2. kolo" };
+  const OPPONENT = { 2002: "Jacques Chirac", 2017: "Emmanuel Macron", 2022: "Emmanuel Macron" };
+
+  const rows = (await d3.csv("data/prezidentske-volby-2002-2022.csv", d3.autoType))
+    .filter(r => SERIES.some(s => s.key === r.seria));
+  const years = [...new Set(rows.map(r => r.rok))];
+  const get = (y, k) => rows.find(r => r.rok === y && r.seria === k);
+
+  const pct = v => v.toLocaleString("sk-SK", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " %";
+  const pctShort = v => v.toLocaleString("sk-SK", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const votes = v => v.toLocaleString("sk-SK");
+
+  // legend
+  root.querySelector(".legend").innerHTML = SERIES.map(s =>
+    `<span class="item"><i class="sw" style="background:var(--${s.key})"></i>${s.label}</span>`).join("");
+
+  // layout: drawn at the container's real pixel width so text keeps its size on phones
+  const svg = d3.select(root).select("svg");
+  const tooltip = root.querySelector(".tooltip");
+  const wrap = root.querySelector(".chart-wrap");
+  const ticks = [0, 10, 20, 30, 40, 50];
+  const r = 4;
+  const barPath = (x, yTop, w, h) => {
+    const rr = Math.min(r, w / 2, h);
+    return `M${x},${yTop + h}V${yTop + rr}Q${x},${yTop} ${x + rr},${yTop}H${x + w - rr}Q${x + w},${yTop} ${x + w},${yTop + rr}V${yTop + h}Z`;
+  };
+  let bars = d3.select(null);
+
+  function draw() {
+    const W = Math.max(300, Math.round(wrap.clientWidth));
+    const narrow = W < 520;
+    const H = narrow ? 330 : 380;
+    const m = { top: 26, right: 4, bottom: 52, left: 28 };
+    svg.attr("viewBox", `0 0 ${W} ${H}`).attr("width", W).attr("height", H);
+    svg.selectAll("*").remove();
+    root.classList.toggle("narrow", narrow);
+
+    const x0 = d3.scaleBand().domain(years).range([m.left, W - m.right]).paddingInner(narrow ? 0.14 : 0.22).paddingOuter(0.04);
+    const x1 = d3.scaleBand().domain(SERIES.map(s => s.key)).range([0, x0.bandwidth()]).padding(0.08);
+    const y = d3.scaleLinear().domain([0, 50]).range([H - m.bottom, m.top]);
+
+    svg.append("g").attr("class", "grid").selectAll("line").data(ticks.slice(1)).join("line")
+      .attr("x1", m.left).attr("x2", W - m.right).attr("y1", y).attr("y2", y);
+    svg.append("g").attr("class", "axis").selectAll("text").data(ticks).join("text")
+      .attr("x", m.left - 6).attr("y", d => y(d) + 4).attr("text-anchor", "end").text(d => d);
+
+    const items = [];
+    years.forEach(yr => SERIES.forEach(s => {
+      const d = get(yr, s.key);
+      if (d) items.push({ ...d, x: x0(yr) + x1(s.key), w: x1.bandwidth() });
+    }));
+
+    bars = svg.append("g").selectAll("path").data(items).join("path")
+      .attr("class", "bar")
+      .attr("d", d => barPath(d.x, y(d.pct), d.w, y(0) - y(d.pct)))
+      .attr("fill", d => `var(--${d.seria})`);
+    bars.append("title").text(d => `${d.rok}, ${d.kandidat}, ${ROUND[d.seria]}: ${pct(d.pct)} (${votes(d.hlasy)} hlasov)`);
+
+    // hit targets bigger than the mark: full column height of the slot
+    svg.append("g").selectAll("rect").data(items).join("rect")
+      .attr("x", d => d.x - 2).attr("width", d => d.w + 4)
+      .attr("y", m.top).attr("height", y(0) - m.top)
+      .attr("fill", "transparent")
+      .on("pointerenter pointermove", show)
+      .on("pointerleave", hide);
+
+    // value labels; lift a label that would collide with its neighbour in the same year
+    const fs = narrow ? 10 : 12;
+    items.forEach(d => { d.ly = y(d.pct) - 6; });
+    years.forEach(yr => {
+      const g = items.filter(d => d.rok === yr);
+      for (let i = 1; i < g.length; i++) {
+        const a = g[i - 1], b = g[i];
+        const close = Math.abs(a.ly - b.ly) < fs + 2;
+        const touching = (b.x + b.w / 2) - (a.x + a.w / 2) < fs * 2.4;
+        if (close && touching) { const hi = a.ly < b.ly ? a : b; hi.ly = Math.min(a.ly, b.ly) - (fs + 2); }
+      }
+    });
+    svg.append("g").selectAll("text").data(items).join("text")
+      .attr("class", "val").style("font-size", fs + "px")
+      .attr("x", d => d.x + d.w / 2).attr("y", d => d.ly)
+      .text(d => pctShort(d.pct));
+
+    svg.append("line").attr("class", "baseline").attr("x1", m.left).attr("x2", W - m.right).attr("y1", y(0)).attr("y2", y(0));
+
+    const xa = svg.append("g").attr("class", "axis");
+    xa.selectAll(".year").data(years).join("text").attr("class", "year")
+      .attr("x", d => x0(d) + x0.bandwidth() / 2).attr("y", H - m.bottom + 20).attr("text-anchor", "middle").text(d => d);
+    xa.selectAll(".cand").data(years).join("text").attr("class", "cand")
+      .attr("x", d => x0(d) + x0.bandwidth() / 2).attr("y", H - m.bottom + 37).attr("text-anchor", "middle")
+      .text(d => (d < 2012 ? "J.-M. Le Pen" : "M. Le Penová"));
+  }
+
+  function show(ev, d) {
+    bars.classed("dim", b => b !== d);
+    const opp = d.seria === "lepen_2" ? `<div class="muted">Prehra v 2. kole: ${OPPONENT[d.rok]}</div>` : "";
+    tooltip.innerHTML = `<strong>${d.rok}</strong><div><i class="sw" style="background:var(--${d.seria})"></i>${d.kandidat}, ${ROUND[d.seria]}</div>` +
+      `<div><b>${pct(d.pct)}</b> <span class="muted">· ${votes(d.hlasy)} hlasov</span></div>${opp}`;
+    const box = wrap.getBoundingClientRect();
+    let x = ev.clientX - box.left + 14, yy = ev.clientY - box.top + 14;
+    if (x + tooltip.offsetWidth > box.width) x = ev.clientX - box.left - tooltip.offsetWidth - 14;
+    if (yy + tooltip.offsetHeight > box.height) yy = ev.clientY - box.top - tooltip.offsetHeight - 14;
+    tooltip.style.left = Math.max(0, x) + "px";
+    tooltip.style.top = Math.max(0, yy) + "px";
+    tooltip.style.opacity = 1;
+  }
+  function hide() { bars.classed("dim", false); tooltip.style.opacity = 0; }
+
+  draw();
+  let rt; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(draw, 80); }).observe(wrap);
+
+  // table
+  d3.select(root).select("tbody").selectAll("tr").data(years).join("tr").html(yr =>
+    `<td>${yr}</td>` + SERIES.map(s => { const d = get(yr, s.key); return `<td>${d ? pct(d.pct) : "–"}</td>`; }).join(""));
+})();
+</script>
+</body>
+</html>

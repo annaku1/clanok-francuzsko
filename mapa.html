@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa: 1. kolo prezidentských volieb 2022 vo Francúzsku</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  :root, .viz-root {
+    color-scheme: light;
+    --surface-1: #ffffff;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --border: #e3e3e3;
+    --hover-ring: #191919;
+    --lepen: #257de0;
+    --melenchon: #ec4647;
+    --macron: #f2a600;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root, .viz-root {
+      color-scheme: dark;
+      --surface-1: #191919;
+      --text-primary: #efefef;
+      --text-secondary: #9c9c9c;
+      --border: #333333;
+      --hover-ring: #efefef;
+      --lepen: #338ced;
+      --melenchon: #e0484a;
+      --macron: #d28e05;
+    }
+  }
+
+  body { margin: 0; background: var(--surface-1); }
+  .viz-root {
+    max-width: 720px; margin: 0 auto; padding: 24px 16px 32px;
+    font-family: "IBM Plex Sans", system-ui, sans-serif; color: var(--text-primary);
+    background: var(--surface-1);
+  }
+  .viz-root h3 {
+    font-family: Archivo, sans-serif; font-weight: 800; font-size: 1.45rem; line-height: 1.2;
+    margin: 0 0 6px;
+  }
+  .viz-root .subtitle { margin: 0 0 16px; color: var(--text-secondary); font-size: .95rem; }
+
+  .controls { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 12px; }
+  .controls button {
+    font: 500 .9rem "IBM Plex Sans", sans-serif; color: var(--text-primary);
+    background: transparent; border: 1px solid var(--border); border-radius: 999px;
+    padding: 6px 14px; cursor: pointer;
+  }
+  .controls button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); border-color: var(--text-primary); }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; font-size: .85rem; color: var(--text-secondary); min-height: 24px; margin-bottom: 4px; }
+  .legend .item { display: inline-flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
+  .legend .ramp { display: inline-flex; gap: 2px; }
+  .legend .ramp span { display: inline-flex; flex-direction: column; align-items: flex-start; font-size: .75rem; }
+  .legend .ramp i { width: 44px; height: 10px; border-radius: 2px; margin-bottom: 2px; }
+
+  .map-wrap { position: relative; }
+  .map-wrap svg { width: 100%; height: auto; display: block; }
+  .dpt { stroke: var(--surface-1); stroke-width: .6; cursor: pointer; }
+  .dpt.active { stroke: var(--hover-ring); stroke-width: 1.6; }
+
+  .tooltip {
+    position: absolute; pointer-events: none; opacity: 0; transition: opacity .1s;
+    background: var(--surface-1); color: var(--text-primary);
+    border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.14); font-size: .85rem; min-width: 180px; z-index: 2;
+  }
+  .tooltip strong { font-family: Archivo, sans-serif; display: block; margin-bottom: 6px; font-size: .95rem; }
+  .tooltip .row { display: flex; align-items: center; gap: 6px; justify-content: space-between; }
+  .tooltip .row .n { display: inline-flex; align-items: center; gap: 6px; }
+  .tooltip .row.win { font-weight: 600; }
+  .tooltip .sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+  .viz-root h4 { font-family: Archivo, sans-serif; font-weight: 700; font-size: 1rem; margin: 20px 0 8px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 6px; }
+  .tile { border-radius: 6px; padding: 8px 10px; font-size: .8rem; line-height: 1.3; min-height: 54px; }
+  .tile .name { font-weight: 600; display: block; }
+  .tile .val { opacity: .95; }
+
+  details { margin-top: 20px; font-size: .9rem; }
+  summary { cursor: pointer; color: var(--text-secondary); }
+  .table-wrap { max-height: 420px; overflow: auto; margin-top: 8px; border: 1px solid var(--border); border-radius: 6px; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; white-space: normal; }
+  th { position: sticky; top: 0; background: var(--surface-1); font-weight: 600; cursor: pointer; }
+
+  .source { margin-top: 16px; font-size: .78rem; color: var(--text-secondary); line-height: 1.5; }
+</style>
+</head>
+<body>
+<figure class="viz-root" id="mapa-2022">
+  <h3>Víťaz 1. kola prezidentských volieb 10. apríla 2022 podľa departementov</h3>
+  <p class="subtitle">Pre detail ťuknite na departement alebo naň prejdite myšou.</p>
+
+  <div class="controls" role="group" aria-label="Zobrazenie mapy">
+    <button type="button" data-mode="winner" aria-pressed="true">Víťaz</button>
+    <button type="button" data-mode="lepen" aria-pressed="false">Le Penová</button>
+    <button type="button" data-mode="melenchon" aria-pressed="false">Mélenchon</button>
+    <button type="button" data-mode="macron" aria-pressed="false">Macron</button>
+  </div>
+  <div class="legend" aria-live="polite"></div>
+
+  <div class="map-wrap">
+    <svg viewBox="0 0 600 580" role="img" aria-label="Mapa departementov kontinentálneho Francúzska podľa výsledku 1. kola prezidentských volieb 2022"></svg>
+    <div class="tooltip" role="tooltip"></div>
+  </div>
+
+  <h4>Zámorské departementy a územia</h4>
+  <div class="tiles"></div>
+
+  <details>
+    <summary>Zobraziť tabuľku všetkých departementov</summary>
+    <div class="table-wrap"><table>
+      <thead><tr>
+        <th data-key="name">Departement</th>
+        <th data-key="lepen">Le Penová</th>
+        <th data-key="melenchon">Mélenchon</th>
+        <th data-key="macron">Macron</th>
+        <th data-key="winner">Víťaz</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </details>
+
+  <figcaption class="source">
+    Podiel z platných hlasov v 1. kole (10. 4. 2022). Bez hlasov Francúzov v zahraničí.<br>
+    Zdroj: Ministère de l'Intérieur (výsledky volieb, Licence Ouverte); hranice departementov: IGN Admin Express, INSEE (cez france-geojson).
+  </figcaption>
+</figure>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script>
+(async function () {
+  const root = document.getElementById("mapa-2022");
+  const css = n => getComputedStyle(root).getPropertyValue(n).trim();
+
+  const CANDS = {
+    lepen:     { label: "Le Penová", csv: "le_pen_pct",    winnerKey: "LE PEN" },
+    melenchon: { label: "Mélenchon", csv: "melenchon_pct", winnerKey: "MÉLENCHON" },
+    macron:    { label: "Macron",    csv: "macron_pct",    winnerKey: "MACRON" },
+  };
+  const WINNER_TO_KEY = { "LE PEN": "lepen", "MÉLENCHON": "melenchon", "MACRON": "macron" };
+
+  // Sequential ramps (one hue, light -> dark) for the per-candidate views.
+  const RAMPS = {
+    lepen:     { thresholds: [15, 20, 25, 30, 35], colors: ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#0f4a96"] },
+    melenchon: { thresholds: [15, 20, 25, 30, 40], colors: ["#fde0df", "#f8b4b2", "#f28684", "#e5585a", "#c73a3d", "#8e2326"] },
+    macron:    { thresholds: [20, 25, 30, 35, 40], colors: ["#ffe7bf", "#fccb7e", "#f2b036", "#d99600", "#b07a00", "#825b0c"] },
+  };
+
+  const OVERSEAS_NAMES = {
+    ZA: "Guadeloupe", ZB: "Martinik", ZC: "Francúzska Guyana", ZD: "Réunion", ZM: "Mayotte",
+    ZN: "Nová Kaledónia", ZP: "Francúzska Polynézia", ZS: "Saint-Pierre a Miquelon",
+    ZW: "Wallis a Futuna", ZX: "Saint-Martin a Saint-Barthélemy",
+  };
+
+  const [geo, rows] = await Promise.all([
+    d3.json("data/departements.geojson"),
+    d3.csv("data/vysledky-2022-1kolo-departementy.csv", d3.autoType),
+  ]);
+
+  const byCode = new Map();
+  rows.forEach(r => {
+    r.kod = String(r.kod).padStart(2, "0");
+    r.name = OVERSEAS_NAMES[r.kod] || r.departement;
+    r.lepen = r.le_pen_pct; r.melenchon = r.melenchon_pct; r.macron = r.macron_pct;
+    r.winnerKey = WINNER_TO_KEY[r.vitaz];
+    byCode.set(r.kod, r);
+  });
+
+  const fmt = v => v.toLocaleString("sk-SK", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " %";
+  const inkOn = hex => (d3.lab(hex).l > 62 ? "#0b0b0b" : "#ffffff");
+
+  let mode = "winner";
+  function fillFor(r) {
+    if (!r) return css("--border");
+    if (mode === "winner") return css("--" + r.winnerKey);
+    const ramp = RAMPS[mode];
+    return d3.scaleThreshold().domain(ramp.thresholds).range(ramp.colors)(r[mode]);
+  }
+
+  // --- map
+  const svg = d3.select(root).select("svg");
+  const projection = d3.geoConicConformal().parallels([44, 49]).rotate([-3, 0])
+    .fitExtent([[10, 10], [590, 570]], geo);
+  const path = d3.geoPath(projection);
+  const tooltip = root.querySelector(".tooltip");
+  const wrap = root.querySelector(".map-wrap");
+
+  const paths = svg.append("g").selectAll("path")
+    .data(geo.features).join("path")
+    .attr("class", "dpt")
+    .attr("d", path)
+    .on("pointerenter pointermove", (ev, f) => show(ev, f, ev.currentTarget))
+    .on("pointerleave", hide);
+  paths.append("title").text(f => {
+    const r = byCode.get(f.properties.code);
+    return r ? `${r.name}: Le Penová ${fmt(r.lepen)}, Mélenchon ${fmt(r.melenchon)}, Macron ${fmt(r.macron)}` : f.properties.nom;
+  });
+
+  function tooltipHTML(r) {
+    const order = Object.keys(CANDS).sort((a, b) => r[b] - r[a]);
+    return `<strong>${r.name}${r.kod.startsWith("Z") ? "" : ` (${r.kod})`}</strong>` + order.map(k =>
+      `<div class="row ${k === r.winnerKey ? "win" : ""}"><span class="n"><i class="sw" style="background:${css("--" + k)}"></i>${CANDS[k].label}</span><span>${fmt(r[k])}</span></div>`
+    ).join("");
+  }
+  function show(ev, f, el) {
+    const r = byCode.get(f.properties.code);
+    if (!r) return;
+    paths.classed("active", false);
+    d3.select(el).classed("active", true).raise();
+    tooltip.innerHTML = tooltipHTML(r);
+    const box = wrap.getBoundingClientRect();
+    let x = ev.clientX - box.left + 14, y = ev.clientY - box.top + 14;
+    const tw = tooltip.offsetWidth, th = tooltip.offsetHeight;
+    if (x + tw > box.width) x = ev.clientX - box.left - tw - 14;
+    if (y + th > box.height) y = ev.clientY - box.top - th - 14;
+    tooltip.style.left = Math.max(0, x) + "px";
+    tooltip.style.top = Math.max(0, y) + "px";
+    tooltip.style.opacity = 1;
+  }
+  function hide() {
+    paths.classed("active", false);
+    tooltip.style.opacity = 0;
+  }
+
+  // --- overseas tiles (all territories, incl. those without geometry)
+  const overseas = rows.filter(r => r.kod.startsWith("Z"));
+  const tiles = d3.select(root).select(".tiles").selectAll("div")
+    .data(overseas).join("div").attr("class", "tile");
+
+  // --- table
+  let sortKey = "lepen", sortDir = -1;
+  function renderTable() {
+    const sorted = rows.slice().sort((a, b) => {
+      const va = sortKey === "winner" ? CANDS[a.winnerKey].label : a[sortKey];
+      const vb = sortKey === "winner" ? CANDS[b.winnerKey].label : b[sortKey];
+      return (typeof va === "string" ? va.localeCompare(vb, "fr") : va - vb) * sortDir;
+    });
+    d3.select(root).select("tbody").selectAll("tr").data(sorted).join("tr").html(r =>
+      `<td>${r.name}${r.kod.startsWith("Z") ? "" : ` <span style="color:var(--text-secondary)">(${r.kod})</span>`}</td>` +
+      `<td>${fmt(r.lepen)}</td><td>${fmt(r.melenchon)}</td><td>${fmt(r.macron)}</td><td>${CANDS[r.winnerKey].label}</td>`);
+  }
+  root.querySelectorAll("th").forEach(th => th.addEventListener("click", () => {
+    const k = th.dataset.key;
+    sortDir = k === sortKey ? -sortDir : (k === "name" || k === "winner" ? 1 : -1);
+    sortKey = k === "name" ? "name" : k;
+    renderTable();
+  }));
+
+  // --- legend
+  function renderLegend() {
+    const lg = root.querySelector(".legend");
+    if (mode === "winner") {
+      const counts = d3.rollup(rows, v => v.length, r => r.winnerKey);
+      lg.innerHTML = ["lepen", "melenchon", "macron"].map(k =>
+        `<span class="item"><i class="sw" style="background:${css("--" + k)}"></i>${CANDS[k].label} (${counts.get(k) || 0})</span>`).join("");
+    } else {
+      const ramp = RAMPS[mode], t = ramp.thresholds;
+      const labels = ramp.colors.map((_, i) => i === 0 ? `< ${t[0]}` : i === t.length ? `${t[t.length - 1]}+` : `${t[i - 1]}–${t[i]}`);
+      lg.innerHTML = `<span>${CANDS[mode].label}, % hlasov:</span><span class="ramp">` +
+        ramp.colors.map((c, i) => `<span><i style="background:${c}"></i>${labels[i]}</span>`).join("") + `</span>`;
+    }
+  }
+
+  function render() {
+    paths.attr("fill", f => fillFor(byCode.get(f.properties.code)));
+    tiles.each(function (r) {
+      const bg = fillFor(r);
+      const k = mode === "winner" ? r.winnerKey : mode;
+      this.style.background = bg;
+      this.style.color = inkOn(bg);
+      this.innerHTML = `<span class="name">${r.name}</span><span class="val">${mode === "winner" ? CANDS[k].label + " " : ""}${fmt(r[k])}</span>`;
+      this.title = `${r.name}: Le Penová ${fmt(r.lepen)}, Mélenchon ${fmt(r.melenchon)}, Macron ${fmt(r.macron)}`;
+    });
+    renderLegend();
+  }
+
+  root.querySelectorAll(".controls button").forEach(b => b.addEventListener("click", () => {
+    mode = b.dataset.mode;
+    root.querySelectorAll(".controls button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    render();
+  }));
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+
+  render();
+  renderTable();
+})();
+</script>
+</body>
+</html>

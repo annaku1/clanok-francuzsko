@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graf: Le Penová a Mélenchon v prieskumoch, september – november 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  :root, .viz-root {
+    color-scheme: light;
+    --surface-1: #ffffff;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --grid: #ececec;
+    --border: #e3e3e3;
+    --event: #999999;
+    --lepen: #257de0;
+    --melenchon: #ec4647;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root, .viz-root {
+      color-scheme: dark;
+      --surface-1: #191919;
+      --text-primary: #efefef;
+      --text-secondary: #9c9c9c;
+      --grid: #2c2c2c;
+      --border: #333333;
+      --event: #777777;
+      --lepen: #338ced;
+      --melenchon: #e0484a;
+    }
+  }
+
+  body { margin: 0; background: var(--surface-1); }
+  .viz-root {
+    max-width: 720px; margin: 0 auto; padding: 24px 16px 32px;
+    font-family: "IBM Plex Sans", system-ui, sans-serif; color: var(--text-primary);
+    background: var(--surface-1);
+  }
+  .viz-root h3 { font-family: Archivo, sans-serif; font-weight: 800; font-size: 1.45rem; line-height: 1.2; margin: 0 0 6px; }
+  .viz-root .subtitle { margin: 0 0 14px; color: var(--text-secondary); font-size: .95rem; }
+
+  .chart-wrap { position: relative; }
+  .chart-wrap svg { display: block; overflow: visible; max-width: 100%; }
+  .grid line { stroke: var(--grid); }
+  .axis text { fill: var(--text-secondary); font-size: 12px; font-family: "IBM Plex Sans", sans-serif; }
+  .baseline { stroke: var(--text-secondary); }
+  .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .dot { stroke: var(--surface-1); stroke-width: 2; }
+  .endlabel { font-size: 13px; font-weight: 600; fill: var(--text-primary); }
+  .ptlabel { font-size: 12px; fill: var(--text-primary); text-anchor: middle; font-variant-numeric: tabular-nums; }
+  .event line { stroke: var(--event); stroke-dasharray: 3 3; }
+  .event text { fill: var(--text-secondary); font-size: 12px; }
+  .crosshair { stroke: var(--text-secondary); stroke-width: 1; opacity: 0; pointer-events: none; }
+
+  .tooltip {
+    position: absolute; pointer-events: none; opacity: 0; transition: opacity .1s;
+    background: var(--surface-1); color: var(--text-primary);
+    border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.14); font-size: .85rem; min-width: 170px; z-index: 2;
+  }
+  .tooltip strong { font-family: Archivo, sans-serif; display: block; margin-bottom: 6px; font-size: .95rem; }
+  .tooltip .row { display: flex; justify-content: space-between; gap: 12px; }
+  .tooltip .sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; margin-right: 6px; }
+  .tooltip .muted { color: var(--text-secondary); font-size: .78rem; margin-top: 4px; }
+
+  details { margin-top: 18px; font-size: .9rem; }
+  summary { cursor: pointer; color: var(--text-secondary); }
+  table { border-collapse: collapse; width: 100%; margin-top: 8px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--border); }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-weight: 600; }
+
+  .source { margin-top: 16px; font-size: .78rem; color: var(--text-secondary); line-height: 1.5; }
+</style>
+</head>
+<body>
+<figure class="viz-root" id="graf-prieskumy">
+  <h3>Volebné preferencie Le Penovej a Mélenchona v 1. kole (september – november 2026)</h3>
+  <p class="subtitle">Podiel hlasov v %, scenár s Édouardom Philippom ako jediným kandidátom stredu. Na osi je dátum zverejnenia prieskumu.</p>
+
+  <div class="chart-wrap">
+    <svg role="img" aria-label="Čiarový graf preferencií Marine Le Penovej a Jeana-Luca Mélenchona v prieskumoch Cluster17 od septembra do novembra 2026, s vyznačeným požiarom radnice v Limoges 17. októbra"></svg>
+    <div class="tooltip" role="tooltip"></div>
+  </div>
+
+  <details>
+    <summary>Zobraziť tabuľku</summary>
+    <table>
+      <thead><tr><th>Zverejnené</th><th>Zber dát</th><th>Le Penová</th><th>Mélenchon</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </details>
+
+  <figcaption class="source">
+    Zdroj: Cluster17 pre Politico (zverejnené 24. 9., 26. 10., 11. 11. a 30. 11. 2026; zber dát 15. – 16. 9., 19. – 22. 10., 9. – 10. 11. a 24. – 26. 11. 2026).
+  </figcaption>
+</figure>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script>
+(async function () {
+  const root = document.getElementById("graf-prieskumy");
+  const SERIES = [
+    { key: "lepen",     col: "le_pen",    label: "Le Penová" },
+    { key: "melenchon", col: "melenchon", label: "Mélenchon" },
+  ];
+  const parse = d3.timeParse("%Y-%m-%d");
+  const rows = (await d3.csv("data/cluster17-prieskumy-2026.csv", d3.autoType)).map(r => {
+    const a = r.zber_od instanceof Date ? r.zber_od : parse(r.zber_od);
+    const b = r.zber_do instanceof Date ? r.zber_do : parse(r.zber_do);
+    const pub = r.zverejnene instanceof Date ? r.zverejnene : parse(r.zverejnene);
+    return { ...r, from: a, to: b, pub, date: pub };
+  });
+  const LIMOGES = new Date(2026, 9, 17);
+
+  const num = v => v.toLocaleString("sk-SK", { maximumFractionDigits: 1 });
+  const pct = v => num(v) + " %";
+  const range = r => `${r.from.getDate()}. – ${r.to.getDate()}. ${r.to.getMonth() + 1}.`;
+  const day = d => `${d.getDate()}. ${d.getMonth() + 1}.`;
+
+  const svg = d3.select(root).select("svg");
+  const wrap = root.querySelector(".chart-wrap");
+  const tooltip = root.querySelector(".tooltip");
+
+  function draw() {
+    const W = Math.max(300, Math.round(wrap.clientWidth));
+    const narrow = W < 520;
+    const H = narrow ? 300 : 340;
+    const m = { top: 28, right: narrow ? 78 : 96, bottom: 30, left: 28 };
+    svg.attr("viewBox", `0 0 ${W} ${H}`).attr("width", W).attr("height", H);
+    svg.selectAll("*").remove();
+
+    const x = d3.scaleTime().domain([new Date(2026, 8, 8), new Date(2026, 11, 1)]).range([m.left, W - m.right]);
+    const y = d3.scaleLinear().domain([0, 40]).range([H - m.bottom, m.top]);
+
+    const ticks = [0, 10, 20, 30, 40];
+    svg.append("g").attr("class", "grid").selectAll("line").data(ticks.slice(1)).join("line")
+      .attr("x1", m.left).attr("x2", W - m.right).attr("y1", y).attr("y2", y);
+    svg.append("g").attr("class", "axis").selectAll("text").data(ticks).join("text")
+      .attr("x", m.left - 6).attr("y", d => y(d) + 4).attr("text-anchor", "end").text(d => d);
+    svg.append("line").attr("class", "baseline").attr("x1", m.left).attr("x2", W - m.right).attr("y1", y(0)).attr("y2", y(0));
+
+    // x axis: publication date of each poll
+    const xa = svg.append("g").attr("class", "axis");
+    xa.selectAll("line").data(rows).join("line")
+      .attr("x1", r => x(r.pub)).attr("x2", r => x(r.pub)).attr("y1", y(0)).attr("y2", y(0) + 5)
+      .attr("stroke", "var(--text-secondary)");
+    xa.selectAll("text").data(rows).join("text")
+      .attr("x", r => x(r.pub)).attr("y", H - m.bottom + 20).attr("text-anchor", "middle")
+      .text(r => day(r.pub) + (narrow ? "" : " 2026"));
+
+    // event marker: Limoges, 17 Oct
+    const ev = svg.append("g").attr("class", "event");
+    ev.append("line").attr("x1", x(LIMOGES)).attr("x2", x(LIMOGES)).attr("y1", m.top - 6).attr("y2", y(0));
+    ev.append("text").attr("x", x(LIMOGES) - 5).attr("y", m.top - 10).attr("text-anchor", "end")
+      .text(narrow ? "17. 10. Limoges" : "17. 10.: požiar radnice v Limoges");
+
+    SERIES.forEach(s => {
+      const pts = rows.map(r => ({ x: x(r.date), y: y(r[s.col]), r }));
+      const line = d3.line().x(d => d.x).y(d => d.y);
+      svg.append("path").attr("class", "line").attr("stroke", `var(--${s.key})`).attr("d", line(pts));
+      svg.append("g").selectAll("circle").data(pts).join("circle").attr("class", "dot")
+        .attr("cx", d => d.x).attr("cy", d => d.y).attr("r", 5)
+        .attr("fill", `var(--${s.key})`);
+      // value labels: above for Le Pen, below for Mélenchon (lines never cross)
+      const above = s.key === "lepen";
+      svg.append("g").selectAll("text").data(pts).join("text").attr("class", "ptlabel")
+        .attr("x", d => d.x).attr("y", d => d.y + (above ? -11 : 20)).text(d => num(d.r[s.col]));
+      const last = pts[pts.length - 1];
+      svg.append("text").attr("class", "endlabel").attr("x", last.x + 10).attr("y", last.y + 4)
+        .attr("fill", `var(--${s.key})`).text(s.label);
+    });
+
+    // hover layer: crosshair + tooltip, snaps to nearest poll
+    const cross = svg.append("line").attr("class", "crosshair").attr("y1", m.top).attr("y2", y(0));
+    svg.append("rect").attr("x", m.left).attr("y", m.top).attr("width", W - m.left - m.right).attr("height", y(0) - m.top)
+      .attr("fill", "transparent")
+      .on("pointermove pointerdown", ev => {
+        const [px] = d3.pointer(ev);
+        const r = rows.reduce((a, b) => Math.abs(x(b.date) - px) < Math.abs(x(a.date) - px) ? b : a);
+        cross.attr("x1", x(r.date)).attr("x2", x(r.date)).style("opacity", 0.5);
+        tooltip.innerHTML = `<strong>Zverejnené ${day(r.pub)} 2026</strong>` +
+          SERIES.map(s => `<div class="row"><span><i class="sw" style="background:var(--${s.key})"></i>${s.label}</span><b>${pct(r[s.col])}</b></div>`).join("") +
+          `<div class="muted">Zber dát: ${range(r)} 2026</div>`;
+        const box = wrap.getBoundingClientRect();
+        let tx = x(r.date) + 14;
+        if (tx + tooltip.offsetWidth > box.width) tx = x(r.date) - tooltip.offsetWidth - 14;
+        tooltip.style.left = Math.max(0, tx) + "px";
+        tooltip.style.top = (m.top + 10) + "px";
+        tooltip.style.opacity = 1;
+      })
+      .on("pointerleave", () => { cross.style("opacity", 0); tooltip.style.opacity = 0; });
+  }
+
+  draw();
+  let rt; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(draw, 80); }).observe(wrap);
+
+  d3.select(root).select("tbody").selectAll("tr").data(rows).join("tr")
+    .html(r => `<td>${day(r.pub)} 2026</td><td>${range(r)} 2026</td><td>${pct(r.le_pen)}</td><td>${pct(r.melenchon)}</td>`);
+})();
+</script>
+</body>
+</html>
