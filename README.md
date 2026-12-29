@@ -7,7 +7,7 @@ Maketa článku o francúzskych prezidentských voľbách v apríli 2027 (Dátov
 V článku sú tri interaktívne grafiky:
 
 - **Volebné preferencie Le Penovej a Mélenchona** (`graf-prieskumy-2026.html`): prieskumy Cluster17 pre Politico zo septembra až novembra 2026, s vyznačeným požiarom radnice v Limoges 17. 10.
-- **Víťaz 1. kola volieb 2022 podľa departementov** (`mapa.html`): mapa s prepínaním medzi víťazom a podielom hlasov Le Penovej, Mélenchona a Macrona. Zámorské departementy sú pod mapou ako dlaždice.
+- **Víťaz 1. kola volieb 2022 podľa krajov** (`mapa.html`): mapa s prepínaním medzi víťazom a podielom hlasov Le Penovej, Mélenchona a Macrona. Zámorské kraje sú pod mapou ako dlaždice. V článku a na mape sa francúzske departementy pre zrozumiteľnosť nazývajú kraje.
 - **Vývoj popularity Le Penovcov 2002 – 2022** (`graf-vysledky-2002-2022.html`): výsledky Jeana-Marieho a Marine Le Penovcov v 1. a 2. kole.
 
 Po prejdení myšou (alebo ťuknutí) sa zobrazia presné čísla. Článok funguje na počítači aj na mobile, v svetlom aj tmavom režime.
