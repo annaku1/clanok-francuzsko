@@ -47,6 +47,8 @@ Text článku sa dá upravovať priamo v prehliadači. Funguje to len lokálne, 
 
 Aby sa zmena dostala na web, treba ju potom nahrať na GitHub (`git commit` a `git push`).
 
+Grafiky sú do článku vložené s číslom verzie (`mapa.html?v=2`). Po zmene niektorej grafiky zvýšte toto číslo v `index.html`, inak môžu prehliadače čitateľov ešte chvíľu zobrazovať starú verziu.
+
 ## Technológie
 
 Čisté HTML, CSS a JavaScript s knižnicou [D3.js v7](https://d3js.org). Písma Archivo, IBM Plex Sans a Source Serif 4 z Google Fonts. Lokálny server na úpravy (`serve.py`) potrebuje len Python 3 bez ďalších knižníc.
