@@ -66,12 +66,6 @@
   .tooltip .sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; margin-right: 6px; }
   .tooltip .muted { color: var(--text-secondary); }
 
-  details { margin-top: 18px; font-size: .9rem; }
-  summary { cursor: pointer; color: var(--text-secondary); }
-  table { border-collapse: collapse; width: 100%; margin-top: 8px; font-variant-numeric: tabular-nums; }
-  th, td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--border); }
-  th:first-child, td:first-child { text-align: left; }
-  th { font-weight: 600; }
 
   .source { margin-top: 16px; font-size: .78rem; color: var(--text-secondary); line-height: 1.5; }
 </style>
@@ -87,13 +81,6 @@
     <div class="tooltip" role="tooltip"></div>
   </div>
 
-  <details>
-    <summary>Zobraziť tabuľku</summary>
-    <table>
-      <thead><tr><th>Voľby</th><th>Le Pen/Le Penová, 1. kolo</th><th>Le Pen/Le Penová, 2. kolo</th></tr></thead>
-      <tbody></tbody>
-    </table>
-  </details>
 
   <figcaption class="source">
     Prázdne miesto znamená, že kandidát do 2. kola nepostúpil.<br>
@@ -221,10 +208,6 @@
 
   draw();
   let rt; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(draw, 80); }).observe(wrap);
-
-  // table
-  d3.select(root).select("tbody").selectAll("tr").data(years).join("tr").html(yr =>
-    `<td>${yr}</td>` + SERIES.map(s => { const d = get(yr, s.key); return `<td>${d ? pct(d.pct) : "–"}</td>`; }).join(""));
 })();
 </script>
 </body>
