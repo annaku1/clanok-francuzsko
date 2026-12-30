@@ -11,7 +11,7 @@ V článku sú štyri interaktívne grafiky:
 - **Päť najsilnejších kandidátov** (`graf-kandidati-2026.html`): volebné preferencie v 1. kole podľa prieskumu Cluster17 z 24. – 26. 11. 2026.
 - **Vývoj popularity Le Penovcov 2002 – 2022** (`graf-vysledky-2002-2022.html`): výsledky Jeana-Marieho a Marine Le Penovcov v 1. a 2. kole.
 
-Po prejdení myšou (alebo ťuknutí) sa zobrazia presné čísla. Článok funguje na počítači aj na mobile, v svetlom aj tmavom režime.
+Po prejdení myšou (alebo ťuknutí) sa zobrazia presné čísla. V časti o protestoch je vlastná fotografia autorky zo študentského protestu v Grenobli (priečinok `foto/`, metadáta z fotoaparátu sú odstránené). Článok funguje na počítači aj na mobile, v svetlom aj tmavom režime.
 
 ## Dáta
 

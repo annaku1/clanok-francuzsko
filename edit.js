@@ -77,7 +77,8 @@
       el.setAttribute("contenteditable", "true");
       el.setAttribute("spellcheck", "true");
     }));
-    article.querySelectorAll(".graphic").forEach(el => el.setAttribute("contenteditable", "false"));
+    article.querySelectorAll(".graphic, .photo").forEach(el => el.setAttribute("contenteditable", "false"));
+    article.querySelectorAll(".photo figcaption").forEach(el => el.setAttribute("contenteditable", "true"));
     try { document.execCommand("defaultParagraphSeparator", false, "p"); } catch (e) {}
     btn("edit").hidden = true;
     btn("save").hidden = false;

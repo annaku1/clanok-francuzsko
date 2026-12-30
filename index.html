@@ -78,6 +78,10 @@
   .pullquote cite { display: block; margin-top: 10px; font: normal 500 .88rem "IBM Plex Sans", sans-serif; color: var(--ink-3); }
 
   .graphic { margin: 2.2em -16px; }
+  .photo { margin: 2.2em -16px; }
+  .photo img { display: block; width: 100%; height: auto; }
+  .photo figcaption { padding: 8px 16px 0; font: 400 .85rem/1.5 "IBM Plex Sans", sans-serif; color: var(--ink-2); }
+  .photo .credit { color: var(--ink-3); white-space: nowrap; }
   .graphic iframe { display: block; width: 100%; border: 0; min-height: 300px; background: transparent; }
 
   .sources {
@@ -90,7 +94,8 @@
 
   @media (max-width: 560px) {
     article { padding-top: 24px; }
-    .graphic { margin-left: -20px; margin-right: -20px; }
+    .graphic, .photo { margin-left: -20px; margin-right: -20px; }
+    .photo figcaption { padding-left: 20px; padding-right: 20px; }
     .body p { font-size: 1.05rem; }
   }
 </style>
@@ -111,6 +116,12 @@
 
     <h2>Protesty nahrávajú extrémom</h2>
     <p>„Väčšina Francúzov protesty stále podporuje, hoci tento počet ľudí dnes klesá. Mnohé univerzity sú stále zatvorené,“ hovorí politológ Parmentier.&nbsp;</p>
+
+    <figure class="photo">
+      <img src="foto/protest-grenoble-1600.jpg" srcset="foto/protest-grenoble-900.jpg 900w, foto/protest-grenoble-1600.jpg 1600w" sizes="(max-width: 760px) 100vw, 752px" width="1600" height="1200" loading="lazy" alt="Dav demonštrantov na ulici v Grenobli, niektorí stoja s transparentmi na streche zastávky električky">
+      <figcaption>Študentský protest v Grenoble, 7. novembra 2026 <span class="credit">· Foto: Anna Kurucová</span></figcaption>
+    </figure>
+
     <p>„Keď sme videli, ako sa radnica v Limoges zrútila v plameňoch, mnohí ľudia tvrdili, že demonštranti – či už úmyselne alebo nie – nahrávajú krajnej pravici. Krajná pravica tak môže argumentovať, že krajina pod vedením prezidenta Macrona nie je pod kontrolou, že ľudia sú nahnevaní a že je potrebná rázna odpoveď,“ vysvetľuje.</p>
     <p>„Počas posledných dvoch až troch týždňov sme však videli, že hoci požiar radnice v Limoges zo 17. októbra spočiatku priniesol Le Penovej nárast v prieskumoch, o tieto získané body už zotrvačnosťou prišla. Z mimoriadne vysokého vrcholu na úrovni 36 percent klesla v súčasných prieskumoch späť na asi 32 percent. Stále je to pôsobivé číslo, ale už ďalej nerastie,“ dodáva.</p>
     <p>Le Penová v prieskumoch narazila na hranicu potenciálnych voličov. Novembrový prieskum agentúry Cluster17 pre Politico ukázal, že Marine Le Penová by v prvom kole prezidentských volieb získala 30,5 percenta hlasov. To poukazuje na pokles oproti 33 percentám, ktoré dosahovala v októbri. Koncom novembra sa však v rovnakom scenári vrátila na 35 percent.</p>
@@ -150,7 +161,6 @@
 
     <h2>Našiel Macron svojho nástupcu?</h2>
     <p>Doteraz Macron nepodporil ani jedného z možných kandidátov na prezidentský post, hoci sa o neho uchádzajú aj jeho bývalí premiéri Édouard Philippe a Gabriel Attal. Svoju kandidatúru ohlásil džudista Teddy Riner a hneď pár hodín na to získal podporu súčasného prezidenta.</p>
-    <p>„Život národa nepatrí profesionálom,“ pripomenul Emmanuel Macron, ktorý sa v roku 2016 prezentoval ako protisystémový kandidát, ďaleko od straníckych aparátov, a v roku 2020 vyzýval svoj tábor, aby boli hrdí na to, že sú amatéri. Macron práve zdôraznil vlastnú podobnosť s novým kandidátom. „Francúzsko nepotrebuje politického profesionála,“ tvrdí aj športovec Riner.</p>
     <p>Zisk podpory dosluhujúceho prezidenta Macrona môže byť však dvojsečnou zbraňou, keďže je hlavným terčom masových protestov, ktoré trvajú už tretí mesiac, čo z neho robí momentálne najneobľúbenejšieho politika vo Francúzsku. Zároveň však môže ešte viac roztrieštiť stredové krídlo, ktoré doteraz reprezentovali Attal a Philippe.</p>
 
     <figure class="graphic"><iframe src="graf-kandidati-2026.html?v=4" title="Graf: predvolebný prieskum francúzskych prezidentských volieb 2027" loading="lazy"></iframe></figure>
