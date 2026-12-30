@@ -42,7 +42,7 @@
     font-family: Archivo, sans-serif; font-weight: 800; font-size: 1.45rem; line-height: 1.2;
     margin: 0 0 6px;
   }
-  .viz-root .subtitle { margin: 0 0 16px; color: var(--text-secondary); font-size: .95rem; }
+  .viz-root h3 + .controls { margin-top: 16px; }
 
   .controls { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 12px; }
   .controls button {
@@ -88,7 +88,6 @@
 <body>
 <figure class="viz-root" id="mapa-2022">
   <h3>Víťaz 1. kola prezidentských volieb 10. apríla 2022 podľa krajov</h3>
-  <p class="subtitle">Pre detail ťuknite na kraj alebo naň prejdite myšou.</p>
 
   <div class="controls" role="group" aria-label="Zobrazenie mapy">
     <button type="button" data-mode="winner" aria-pressed="true">Víťaz</button>
