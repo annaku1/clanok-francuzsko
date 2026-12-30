@@ -130,7 +130,7 @@
     const W = Math.max(300, Math.round(wrap.clientWidth));
     const narrow = W < 520;
     const H = narrow ? 330 : 380;
-    const m = { top: 26, right: 4, bottom: 52, left: 28 };
+    const m = { top: 26, right: 4, bottom: W < 420 ? 62 : 52, left: 28 };
     svg.attr("viewBox", `0 0 ${W} ${H}`).attr("width", W).attr("height", H);
     svg.selectAll("*").remove();
     root.classList.toggle("narrow", narrow);
@@ -186,9 +186,17 @@
     const xa = svg.append("g").attr("class", "axis");
     xa.selectAll(".year").data(years).join("text").attr("class", "year")
       .attr("x", d => x0(d) + x0.bandwidth() / 2).attr("y", H - m.bottom + 20).attr("text-anchor", "middle").text(d => d);
-    xa.selectAll(".cand").data(years).join("text").attr("class", "cand")
-      .attr("x", d => x0(d) + x0.bandwidth() / 2).attr("y", H - m.bottom + 37).attr("text-anchor", "middle")
-      .text(d => (d < 2012 ? "J.-M. Le Pen" : "M. Le Penová"));
+    // On very narrow phones the candidate name goes on two lines so neighbours don't collide.
+    const twoLines = W < 420;
+    const cand = xa.selectAll(".cand").data(years).join("text").attr("class", "cand")
+      .attr("x", d => x0(d) + x0.bandwidth() / 2).attr("y", H - m.bottom + 37).attr("text-anchor", "middle");
+    if (twoLines) {
+      cand.selectAll("tspan").data(d => d < 2012 ? ["J.-M.", "Le Pen"] : ["M.", "Le Penová"]).join("tspan")
+        .attr("x", function () { return this.parentNode.getAttribute("x"); })
+        .attr("dy", (t, i) => i ? 12 : 0).text(t => t);
+    } else {
+      cand.text(d => (d < 2012 ? "J.-M. Le Pen" : "M. Le Penová"));
+    }
   }
 
   function show(ev, d) {

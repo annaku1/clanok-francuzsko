@@ -138,7 +138,7 @@
       .attr("stroke", "var(--text-secondary)");
     xa.selectAll("text").data(rows).join("text")
       .attr("x", r => x(r.pub)).attr("y", H - m.bottom + 20).attr("text-anchor", "middle")
-      .text(r => day(r.pub) + (narrow ? "" : " 2026"));
+      .text(r => W < 400 ? day(r.pub).replace(/ /g, "") : day(r.pub) + (narrow ? "" : " 2026"));
 
     // event marker: Limoges, 17 Oct
     const ev = svg.append("g").attr("class", "event");
